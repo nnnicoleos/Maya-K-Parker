@@ -19,6 +19,27 @@ export type SprintSettings = {
   updated_at: string;
 };
 
+export class StoreLimitError extends Error {
+  status = 409;
+  constructor(message: string) {
+    super(message);
+  }
+}
+
+const ROW_LIMITS = {
+  posts: 2000,
+  hooks: 2000,
+  video_logs: 2000,
+  milestones: 200,
+} as const;
+
+async function assertRoom(table: keyof typeof ROW_LIMITS) {
+  const rows = await sql<{ n: string }>(`select count(*)::text as n from ${table}`);
+  if (Number(rows[0]?.n ?? 0) >= ROW_LIMITS[table]) {
+    throw new StoreLimitError("This list is full");
+  }
+}
+
 type PostRow = Omit<Post, "trial_hooks" | "created_at" | "updated_at"> & {
   created_at: string | Date;
   updated_at: string | Date;
@@ -301,6 +322,7 @@ export async function createPost(input: {
   format_summary?: string;
 }): Promise<Post> {
   await ensureSeeded();
+  await assertRoom("posts");
   const id = `post-${randomUUID()}`;
   const maxSort = await sql<{ n: number | null }>("select max(sort_order) as n from posts");
   const sort = Number(maxSort[0]?.n ?? 0) + 1;
@@ -440,6 +462,7 @@ export async function createHook(input: {
   platform?: string;
 }): Promise<Hook> {
   await ensureSeeded();
+  await assertRoom("hooks");
   const id = `hook-${randomUUID()}`;
   const platform = input.platform?.trim() || platformFromUrl(input.source_url);
   await sql(
@@ -534,6 +557,7 @@ export async function createVideoLog(input: {
   posted_on: string | null;
 }): Promise<VideoLog> {
   await ensureSeeded();
+  await assertRoom("video_logs");
   const id = `video-${randomUUID()}`;
   await sql(
     `insert into video_logs (id, title, platform, views, likes, saves, posted_on)
@@ -587,6 +611,7 @@ export async function createMilestone(input: {
   unlock_action: string;
 }): Promise<Milestone> {
   await ensureSeeded();
+  await assertRoom("milestones");
   const id = `milestone-${randomUUID()}`;
   const max = await sql<{ n: string }>("select coalesce(max(sort_order), 0)::text as n from milestones");
   const sort_order = Number(max[0]?.n ?? 0) + 1;

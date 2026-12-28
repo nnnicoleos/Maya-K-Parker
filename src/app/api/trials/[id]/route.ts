@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
+import { isErrorResponse, limitWrites, readJsonBody } from "@/lib/request";
 import { updateTrialHook } from "@/lib/store";
 import { asInt, clip, isTrialStatus, isUuidLike, MAX } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = limitWrites();
+  if (limited) return limited;
   const { id } = await context.params;
   if (!isUuidLike(id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-  if (!body) return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  const body = await readJsonBody(request);
+  if (isErrorResponse(body)) return body;
 
   const patch: Parameters<typeof updateTrialHook>[1] = {};
   if ("hook_text" in body) patch.hook_text = clip(body.hook_text, MAX.hook);

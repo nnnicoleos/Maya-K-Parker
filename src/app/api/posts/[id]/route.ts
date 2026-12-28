@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isErrorResponse, limitWrites, readJsonBody } from "@/lib/request";
 import { deletePost, getPost, updatePost } from "@/lib/store";
 import {
   clip,
@@ -21,10 +22,12 @@ export async function GET(_: Request, context: { params: Promise<{ id: string }>
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = limitWrites();
+  if (limited) return limited;
   const { id } = await context.params;
   if (!isUuidLike(id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-  if (!body) return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  const body = await readJsonBody(request);
+  if (isErrorResponse(body)) return body;
 
   const patch: Parameters<typeof updatePost>[1] = {};
   if ("title" in body) patch.title = clip(body.title, MAX.title).trim() || "Untitled idea";
@@ -49,6 +52,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 }
 
 export async function DELETE(_: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = limitWrites();
+  if (limited) return limited;
   const { id } = await context.params;
   if (!isUuidLike(id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const ok = await deletePost(id);

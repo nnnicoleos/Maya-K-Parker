@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isErrorResponse, limitWrites, readJsonBody } from "@/lib/request";
 import { getSprint, updateSprint } from "@/lib/store";
 import { clip, MAX } from "@/lib/validate";
 
@@ -10,8 +11,10 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-  if (!body) return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  const limited = limitWrites();
+  if (limited) return limited;
+  const body = await readJsonBody(request);
+  if (isErrorResponse(body)) return body;
   const sprint = await updateSprint({
     theme: "theme" in body ? clip(body.theme, MAX.title) : undefined,
     goal: "goal" in body ? clip(body.goal, MAX.notes) : undefined,
