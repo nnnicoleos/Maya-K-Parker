@@ -1153,7 +1153,7 @@ function StrategyView({
       <div className="topbar">
         <div className="brand">
           <h1>Strategy</h1>
-          <p>Monday names the 9-to-5 fear. Sunday pairs the weekly receipts with Now Is the Time.</p>
+          <p>Monday builds one job’s AI backup plan. Sunday pairs the weekly receipts with Now Is the Time.</p>
         </div>
       </div>
 

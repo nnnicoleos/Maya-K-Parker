@@ -53,7 +53,7 @@ Write every hook, caption, and cheat code as if that person is deciding, in thre
 
 | # | Question type | What they are actually asking |
 |---|---|---|
-| 1 | **Fear & Reality Check** | AI is moving fast — relying on one paycheck is risky. |
+| 1 | **Fear & Job-of-the-Week AI Backup Plan** | What does AI change for my 9-to-5 job, and what backup can I build from skills I already have? |
 | 2 | **Skepticism** | What’s not a scam? |
 | 3 | **Clarity** | What can I actually sell? |
 | 4 | **Time & Budget** | How do I fit this into 1 hour after work without spending $300/mo? |
@@ -86,11 +86,12 @@ The week is a closed loop: each viewer question maps to one day, one format fami
 ```mermaid
 mindmap
   root((After-Hours AI weekly loop))
-    Monday Fear and Reality Check
-      AI is moving fast
-      Relying on one paycheck is risky
+    Monday Fear and Job of the Week
+      AI Backup Plan
+      One 9-to-5 occupation
+      Two paths from existing skills
       Bright Talking-Head
-      Career Backup Prompt
+      Role-Specific Prompt or Offer Sheet
     Tuesday Skepticism
       What is not a scam
       2D Cutout Animated
@@ -124,11 +125,11 @@ mindmap
 
 Every post gives the viewer a **cheat code**: something they can save, copy, or reuse the same night.
 
-The week opens on fear and closes on hope. Monday is the honest 9-to-5 reality check. Sunday keeps the raw receipts, then turns them into inspiration: yes it is scary, and right now is the window to start.
+The week opens on fear and closes on hope. Monday is a recurring Job-of-the-Week AI Backup Plan. Sunday keeps the raw receipts, then turns them into inspiration: yes it is scary, and right now is the window to start.
 
 | Day | Viewer Question | Content Job | Format | Take-Home Cheat Code |
 |---|---|---|---|---|
-| **Monday** | Fear & Reality Check | Honest 9-to-5 worry: *AI is moving fast — relying on one paycheck is risky* | Bright Talking-Head | Career Backup Prompt |
+| **Monday** | Fear & Job-of-the-Week AI Backup Plan | Recurring series spotlighting one 9-to-5 occupation, such as Accountant, HR Manager, Admin/EA, Marketing Coordinator, or Nurse/Allied Health. Tap that job’s AI worry, give 2 realistic paths from existing skills (1 quick AI-assisted service for fast cash + 1 tiny digital tool/template), and end with: *Comment your 9-to-5 job and I'll build your backup plan next.* | Bright Talking-Head | Free role-specific prompt / offer sheet |
 | **Tuesday** | Skepticism | BS-Meter math teardown of a viral hustle | 2D Cutout Animated | Tested Scorecard |
 | **Wednesday** | Clarity | 1 concrete non-Etsy micro-service: WHO pays, WHY they pay, HOW to deliver with AI | Bright Talking-Head + Screen Proof | 1-Page Offer Sheet |
 | **Thursday** | Time & Budget | Realistic 60-min after-work workflow or $20 tool stack | 2D Cutout Animated | Tool List / 60-Min Checklist |
@@ -139,7 +140,7 @@ The week opens on fear and closes on hope. Monday is the honest 9-to-5 reality c
 ### How to use the loop
 
 1. Pick the week’s one hustle.
-2. Write seven posts, one per row above. Do not invent an eighth angle.
+2. Write seven posts, one per row above. Do not invent an eighth angle. Monday rotates the featured 9-to-5 job; it does not replace the week’s one hustle.
 3. End every post with the cheat code named in the table.
 4. Log the post on the Maya Content Hub Board before it moves to Script Review.
 

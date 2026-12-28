@@ -14,11 +14,12 @@ export const STRATEGY_DAYS: StrategyDay[] = [
     id: "mon",
     day: "Monday",
     short: "Mon",
-    question: "Fear & Reality Check",
-    job: "Honest 9-to-5 AI Reality Check",
+    question: "Fear & Job-of-the-Week",
+    job: "AI Backup Plan",
     format: "Talking-Head",
-    cheatCode: "Career Backup Prompt",
-    detail: "AI is moving fast — relying on one paycheck is risky.",
+    cheatCode: "Role Prompt / Offer Sheet",
+    detail:
+      "Spotlight one 9-to-5 job, name its AI worry, and give 2 paths from existing skills: 1 quick AI-assisted service and 1 tiny digital tool or template. End with: Comment your 9-to-5 job and I'll build your backup plan next.",
   },
   {
     id: "tue",
