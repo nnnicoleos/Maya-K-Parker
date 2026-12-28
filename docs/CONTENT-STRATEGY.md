@@ -129,7 +129,7 @@ The week opens on fear and closes on hope. Monday is a recurring Job-of-the-Week
 
 | Day | Viewer Question | Content Job | Format | Take-Home Cheat Code |
 |---|---|---|---|---|
-| **Monday** | Fear & Job-of-the-Week AI Backup Plan | Recurring series spotlighting one 9-to-5 occupation, such as Accountant, HR Manager, Admin/EA, Marketing Coordinator, or Nurse/Allied Health. Tap that job’s AI worry, give 2 realistic paths from existing skills (1 quick AI-assisted service for fast cash + 1 tiny digital tool/template), and end with: *Comment your 9-to-5 job and I'll build your backup plan next.* | Bright Talking-Head | Free role-specific prompt / offer sheet |
+| **Monday** | Fear & Job-of-the-Week AI Backup Plan | Recurring series spotlighting one occupation from the Top 12 Occupations Bank. Tap that job’s AI worry, give its 2 realistic paths from existing skills (1 quick AI-assisted service for fast cash + 1 tiny digital tool/template), and end with: *Comment your 9-to-5 job and I'll build your backup plan next.* | Bright Talking-Head | Free role-specific prompt / offer sheet |
 | **Tuesday** | Skepticism | BS-Meter math teardown of a viral hustle | 2D Cutout Animated | Tested Scorecard |
 | **Wednesday** | Clarity | 1 concrete non-Etsy micro-service: WHO pays, WHY they pay, HOW to deliver with AI | Bright Talking-Head + Screen Proof | 1-Page Offer Sheet |
 | **Thursday** | Time & Budget | Realistic 60-min after-work workflow or $20 tool stack | 2D Cutout Animated | Tool List / 60-Min Checklist |
@@ -159,16 +159,87 @@ After-Hours AI tests **one themed micro-business deeply per week**, across all s
 | No tiny-niche trap | The brand is not boxed into Etsy, dropshipping, or any single platform. Next week can be a different micro-business. |
 | Automatic long-form reuse | Each week’s 7 short-form posts become **1 weekly YouTube deep dive** and **1 website Scorecard row**. |
 
-### Example 4-week rotation
+### Opening 4-week rotation
+
+Month 1 of the 16-week sprint bank is the opening rotation. The full bank is below.
 
 | Week | Theme | What the week must prove |
 |---|---|---|
-| **Week 1** | Boring Local Business AI Services | Menus, Airbnb listings, and Google Business profiles: who pays, what the deliverable looks like, and what a first local pitch sounds like. |
+| **Week 1** | Boring Local Business AI Services | Menus, listings, and local profiles: who pays, what the deliverable looks like, and what a first local pitch sounds like. |
 | **Week 2** | AI Content & UGC Creation | What brands actually pay for, what they ignore, and how a beginner delivers a usable asset. |
-| **Week 3** | AI Dropshipping / Print-on-Demand | BS-Meter plus real math: fees, ads, time, and whether any dollar is left. |
-| **Week 4** | Turning a 9-to-5 Skill into Micro AI Consulting | How a day-job skill becomes a small paid service without pretending to be an agency. |
+| **Week 3** | AI Print-on-Demand & Micro-Ecom Reality Check | BS-Meter plus real math: fees, ads, time, and whether any dollar is left. |
+| **Week 4** | Micro AI Consulting for 9-to-5 Skills | How a day-job skill becomes a small paid service without pretending to be an agency. |
 
-After Week 4, start a new rotation. Repeat a theme only when there is a new receipt, a new buyer, or a failed test worth publishing.
+Repeat a theme only when there is a new receipt, a new buyer, or a failed test worth publishing.
+
+---
+
+## 7. Top 12 Occupations Bank
+
+Use this bank for Monday’s Job-of-the-Week AI Backup Plan. Pick one occupation, name that job’s AI worry, then give its two pivots: one quick AI-assisted service and one tiny digital tool or template.
+
+Two 2026 data points set the Monday frame:
+
+- In a Pew Research Center survey of U.S. adults conducted June 22–28, 2026, **71%** said they expect AI to lead to fewer jobs in the U.S. over the next 20 years.
+- Pew Research Center’s October 22, 2026 analysis found that, from 2017–19 to January 2023–June 2026, each 1-point increase in an occupation’s AI exposure score was associated with **6.3%** employment growth for men and **0.2%** for women. Pew says this describes a pattern alongside AI exposure. It does not establish that AI caused the gap.
+
+These pivots are starting offers, not income promises. Every service still needs a real buyer, a real deliverable, and honest hours.
+
+### Tier 1
+
+| Rank | Occupation | Quick AI service | Tiny digital tool / template |
+|---|---|---|---|
+| 1 | Admin / Executive Assistants & Office Clerks | Inbox, calendar, and meeting-notes cleanup for one busy owner | Weekly admin reset checklist and prompt pack |
+| 2 | Customer Service / Support Reps | FAQ and reply-template refresh for one small shop | Support reply bank and tone guide |
+| 3 | Bookkeepers & Accounting Clerks | Receipt sorting and a monthly expense summary for one local business | Simple cash-in / cash-out tracker |
+| 4 | Writers / Editors / Copywriters | Product-page or listing rewrite for one small brand | Offer-page outline template |
+| 5 | Marketing / PR / Social Media Coordinators | 7-day caption and content pack for one local business | Content calendar and hook sheet |
+
+### Tier 2
+
+| Rank | Occupation | Quick AI service | Tiny digital tool / template |
+|---|---|---|---|
+| 6 | Sales Reps & Account Coordinators | Follow-up email sequence for one small sales desk | Pipeline tracker and follow-up scripts |
+| 7 | Teachers & Tutors | Lesson recap and practice-question pack for one subject | Parent-update template and study checklist |
+| 8 | Paralegals & Legal / Medical Secretaries | Intake form and appointment-prep packet for one small office, with no legal or medical advice | Client intake checklist |
+| 9 | HR / Recruiters & Payroll Admins | Job-post and interview-scorecard refresh for one small employer | Hiring checklist and interview question bank |
+| 10 | Data & Reporting Analysts | Weekly KPI one-pager from a spreadsheet the client already has | Simple reporting template |
+
+### Tier 3
+
+| Rank | Occupation | Quick AI service | Tiny digital tool / template |
+|---|---|---|---|
+| 11 | Travel Agents & Event Coordinators | Itinerary or event run-of-show draft for one client | Vendor checklist and timeline template |
+| 12 | Bank Clerks / Claims Adjusters / Finance Admins | Document checklist and status-update drafts for one small office, with no financial advice | Paperwork tracker |
+
+After rank 12, repeat a job only when comments ask for it or a new receipt changes the backup plan.
+
+---
+
+## 8. 16-Week (4-Month) Weekly Sprint Bank
+
+Each week still tests **one** hustle across the 7-day loop. Monday’s occupation can differ from that week’s hustle.
+
+| Month | Week | Theme |
+|---|---|---|
+| **Month 1** | Week 1 | Boring Local Business AI Services |
+| | Week 2 | AI Content & UGC Creation |
+| | Week 3 | AI Print-on-Demand & Micro-Ecom Reality Check |
+| | Week 4 | Micro AI Consulting for 9-to-5 Skills |
+| **Month 2** | Week 5 | Tiny No-Code Web Tools & Calculators |
+| | Week 6 | Niche AI Newsletters |
+| | Week 7 | High-Ticket Notion & Spreadsheet Systems |
+| | Week 8 | Personalized AI Gifts |
+| **Month 3** | Week 9 | Airbnb & Short-Term Rental Glow-Ups |
+| | Week 10 | Real Estate Agent Content Packs |
+| | Week 11 | Local Business Google & Review Makeovers |
+| | Week 12 | Career & Resume AI Overhauls |
+| **Month 4** | Week 13 | AI Product Photography for Small Brands |
+| | Week 14 | Podcast & YouTube Repurposing |
+| | Week 15 | $29 Live Weekend AI Workshops |
+| | Week 16 | Honest AI Tool Review / Affiliate Funnels |
+
+After Week 16, start a new 16-week cycle. Keep a theme only when the receipts say it earned another week.
 
 ### Weekly output besides the 7 posts
 
@@ -180,7 +251,7 @@ After Week 4, start a new rotation. Repeat a theme only when there is a new rece
 
 ---
 
-## 7. Format Mix & Production Standards
+## 9. Format Mix & Production Standards
 
 ### Sustainable weekly mix
 
@@ -256,7 +327,7 @@ Use this before a post moves from Script Review to Editing.
 |---|---|
 | **Dashboard** | Platform follower cards, the latest video log, and the follower milestone ladder. |
 | **Board** | One card per post, moved through Idea → Script Review → Editing → Ready to Post → Trial Reels → Posted. Starts empty for the current sprint. |
-| **Strategy** | Current sprint theme and goal, the 7-day serving loop, the 4-week rotation, and a button that creates a Board idea from any day. |
+| **Strategy** | Current sprint theme and goal, the 7-day serving loop, the Top 12 occupations bank, the 16-week sprint bank, and a button that creates a Board idea from any day. |
 | **Outliers** | Filter verified outlier hooks by topic and platform, then turn a structure into a Board idea. |
 | **Trials** | Test Hook A/B/C before treating a line as the winner. |
 

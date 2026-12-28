@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DashboardView } from "@/components/DashboardView";
 import { outlierScore, type Milestone, type PlatformStat, type VideoLog } from "@/lib/dashboard";
 import { formatViews, isSafeOpenUrl } from "@/lib/format";
-import { STRATEGY_DAYS, WEEK_ROTATION } from "@/lib/strategy";
+import { OCCUPATION_STATS, OCCUPATIONS, SPRINT_BANK, STRATEGY_DAYS } from "@/lib/strategy";
 import {
   HOOK_CATEGORIES,
   STAGE_LABELS,
@@ -1203,16 +1203,43 @@ function StrategyView({
         </article>
       ))}
 
-      <div className="group-label">EXAMPLE 4-WEEK ROTATION</div>
-      {WEEK_ROTATION.map((week) => (
-        <article key={week.week} className="card">
-          <div className="day-head">
-            <strong>{week.week}</strong>
-          </div>
-          <h2>{week.theme}</h2>
-          <p className="muted">{week.detail}</p>
-        </article>
-      ))}
+      <details className="card bank">
+        <summary>Top 12 occupations for Monday</summary>
+        <div className="bank-scroll">
+          {OCCUPATION_STATS.map((stat) => (
+            <p key={stat} className="muted">
+              {stat}
+            </p>
+          ))}
+          {OCCUPATIONS.map((item) => (
+            <article key={item.rank} className="bank-item">
+              <div className="day-head">
+                <strong>
+                  {item.rank}. {item.role}
+                </strong>
+                <span className="pill pill-sand">{item.tier}</span>
+              </div>
+              <p className="muted">Quick AI service: {item.service}</p>
+              <p className="muted">Tiny tool: {item.tool}</p>
+            </article>
+          ))}
+        </div>
+      </details>
+
+      <details className="card bank">
+        <summary>16-week sprint bank</summary>
+        <div className="bank-scroll">
+          {SPRINT_BANK.map((week) => (
+            <article key={week.week} className="bank-item">
+              <div className="day-head">
+                <strong>{week.week}</strong>
+                <span className="pill pill-lavender">{week.month}</span>
+              </div>
+              <h2>{week.theme}</h2>
+            </article>
+          ))}
+        </div>
+      </details>
     </>
   );
 }

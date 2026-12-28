@@ -516,6 +516,62 @@ textarea.inline-input {
   line-height: 1.45;
 }
 
+.bank {
+  margin-top: 8px;
+}
+
+.bank summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.bank summary::-webkit-details-marker {
+  display: none;
+}
+
+.bank summary::after {
+  content: "Show";
+  float: right;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bank[open] summary::after {
+  content: "Hide";
+}
+
+.bank-scroll {
+  max-height: 420px;
+  overflow: auto;
+  margin-top: 12px;
+  padding-right: 4px;
+}
+
+.bank-item {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.bank-item h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.bank-item .muted {
+  margin-top: 4px;
+}
+
+.bank-item .day-head strong {
+  min-width: 0;
+}
+
+.bank-item .pill {
+  flex: none;
+  white-space: nowrap;
+}
+
 .sprint-banner textarea {
   min-height: 84px;
 }
