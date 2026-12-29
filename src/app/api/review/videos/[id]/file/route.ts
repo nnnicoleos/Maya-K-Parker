@@ -1,10 +1,10 @@
-import { requireViewerOrReviewToken } from "@/lib/auth";
+import { requireViewer } from "@/lib/auth";
 import { getReviewFile } from "@/lib/review-store";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
-  const denied = await requireViewerOrReviewToken(request);
+  const denied = await requireViewer(request);
   if (denied) return denied;
   const { id } = await context.params;
   const file = await getReviewFile(id);

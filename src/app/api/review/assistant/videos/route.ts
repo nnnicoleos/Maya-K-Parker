@@ -1,12 +1,11 @@
-import { hasReviewToken, privateJson, requireViewer } from "@/lib/auth";
+import { privateJson, requireAssistant } from "@/lib/auth";
 import { createReviewVideo, listReviewVideos } from "@/lib/review-store";
 import { clip, safeHttpUrl } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
 
 async function authorize(request: Request) {
-  if (hasReviewToken(request)) return null;
-  return requireViewer(request);
+  return requireAssistant(request);
 }
 
 export async function GET(request: Request) {

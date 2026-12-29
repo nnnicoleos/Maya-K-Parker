@@ -1,13 +1,11 @@
-import { hasReviewToken, privateJson, requireViewer } from "@/lib/auth";
+import { privateJson, requireAssistant } from "@/lib/auth";
 import { MAX_FILE_BYTES, saveReviewFile } from "@/lib/review-store";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
-  if (!hasReviewToken(request)) {
-    const denied = await requireViewer(request);
-    if (denied) return denied;
-  }
+  const denied = await requireAssistant(request);
+  if (denied) return denied;
   const { id } = await context.params;
   const contentType = request.headers.get("content-type")?.split(";")[0]?.trim() || "video/mp4";
   if (contentType !== "video/mp4" && contentType !== "video/quicktime") {

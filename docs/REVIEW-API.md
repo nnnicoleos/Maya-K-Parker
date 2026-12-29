@@ -1,17 +1,24 @@
 # Review API
 
-The Review tab is how a cut gets watched, commented, and approved. The render assistant adds videos and reads the notes back through this API. Nothing here belongs in git: no video files, and no token values.
+The Review tab is how a cut gets watched, commented, and approved. The render assistant adds videos and reads the notes back through this API. Nothing here belongs in git: no video files, and no key values.
+
+Base URL: `https://content-hub-bbe9.apps.grok.bot`
 
 ## Auth
 
-Two callers are allowed.
+The app stays private. Grok Bot turns away a request that has neither a signed-in viewer nor an API key, before the request reaches the app. A custom bearer token alone does not get through that gate.
 
-1. **The person reviewing in the browser.** A private or team publish already requires Grok Bot sign-in. Every browser `/api/` route checks that signed-in viewer. Do not add a separate login.
-2. **The render assistant.** Send `Authorization: Bearer <REVIEW_API_TOKEN>` on `/api/review/assistant/...`.
+1. **The person reviewing in the browser.** They sign in to Grok Bot. Every browser `/api/` route checks that signed-in viewer.
+2. **The render assistant, from a script.** Send the owner's Grok Build API key in the `x-cursor-app-token` header on every request. Personal API keys open the private apps their owner can open. Create or copy the key from the Apps dashboard. Do not put the key in the repo or in chat.
 
-`REVIEW_API_TOKEN` is an app secret. The published app reads it from the environment. It is never written into the repo. On this machine, while the app is not published and `REVIEW_API_TOKEN` is unset, the assistant routes accept `Authorization: Bearer local-review`. That local value does not work on the published app.
+```bash
+export APP_URL="https://content-hub-bbe9.apps.grok.bot"
+# CURSOR_API_KEY is the Grok Build API key. Keep it in the environment, not in a file in this repo.
+```
 
-A request with no viewer and no valid token gets `401`.
+A request with no signed-in viewer and no allowed API key gets the sign-in page, not the Review data.
+
+On this machine only, the local dev server treats requests as a simulated viewer, so local calls do not need the API key.
 
 ## Timeline import
 
@@ -69,39 +76,55 @@ Times are seconds on the finished video. Keep segment `id` values stable across 
 
 ```bash
 curl -sS -X POST "$APP_URL/api/review/assistant/videos" \
-  -H "Authorization: Bearer $REVIEW_API_TOKEN" \
+  -H "x-cursor-app-token: $CURSOR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "title": "Week 1 Mon v5",
-    "video_url": "https://example.com/week-1-mon-v5.mp4",
+    "title": "Week 1 Mon v6",
     "timeline": { "segs": [], "speed": 1, "final_dur": 56.885 }
   }'
 ```
 
-`video_url` can be an `https` link the phone can play, or a path on this app such as `/__cursor/assets/week-1-mon-v5.mp4`.
-
-The response includes the new `video.id`.
+The response includes the new `video.id`. Then upload the file. An `https` `video_url` is also accepted when the phone can already play that link.
 
 ## Upload a 40–60 MB video
 
-Create the review row first, then upload the file as the raw request body. The limit is 80 MB. Use `video/mp4` or `video/quicktime`.
+Send the file in chunks of at most 3 MB. Create the review row first.
+
+```bash
+SIZE=$(wc -c < week-1-mon-v6.mp4)
+curl -sS -X POST "$APP_URL/api/review/assistant/videos/$VIDEO_ID/upload" \
+  -H "x-cursor-app-token: $CURSOR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"content_type\":\"video/mp4\",\"byte_size\":$SIZE}"
+
+# Repeat for each chunk. offset is the byte where that chunk starts.
+curl -sS -X PUT "$APP_URL/api/review/assistant/videos/$VIDEO_ID/upload?offset=0" \
+  -H "x-cursor-app-token: $CURSOR_API_KEY" \
+  -H "Content-Type: application/octet-stream" \
+  --data-binary @chunk-0.bin
+
+curl -sS -X PATCH "$APP_URL/api/review/assistant/videos/$VIDEO_ID/upload" \
+  -H "x-cursor-app-token: $CURSOR_API_KEY"
+```
+
+A single raw upload still works for a smaller file:
 
 ```bash
 curl -sS -X POST "$APP_URL/api/review/assistant/videos/$VIDEO_ID/file" \
-  -H "Authorization: Bearer $REVIEW_API_TOKEN" \
+  -H "x-cursor-app-token: $CURSOR_API_KEY" \
   -H "Content-Type: video/mp4" \
-  --data-binary @week-1-mon-v5.mp4
+  --data-binary @small.mp4
 ```
 
-The app stores the file in its database and sets the player URL to `/api/review/videos/$VIDEO_ID/file`. That playback route accepts the signed-in viewer or the same bearer token, and it supports byte ranges so the phone can seek.
+The app stores the file in its database and sets the player URL to `/api/review/videos/$VIDEO_ID/file`. That playback route requires the signed-in viewer or the same API key, and it supports byte ranges so the phone can seek.
 
-Do not commit the mp4. A linked `https` URL is enough when the file already lives somewhere the phone can open.
+Do not commit the mp4.
 
 ## Read notes, edits, and approval
 
 ```bash
 curl -sS "$APP_URL/api/review/assistant/videos/$VIDEO_ID" \
-  -H "Authorization: Bearer $REVIEW_API_TOKEN"
+  -H "x-cursor-app-token: $CURSOR_API_KEY"
 ```
 
 The video object includes:
@@ -120,14 +143,14 @@ List every review row:
 
 ```bash
 curl -sS "$APP_URL/api/review/assistant/videos" \
-  -H "Authorization: Bearer $REVIEW_API_TOKEN"
+  -H "x-cursor-app-token: $CURSOR_API_KEY"
 ```
 
 ## Replace a timeline after a re-render
 
 ```bash
 curl -sS -X PATCH "$APP_URL/api/review/assistant/videos/$VIDEO_ID" \
-  -H "Authorization: Bearer $REVIEW_API_TOKEN" \
+  -H "x-cursor-app-token: $CURSOR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "timeline": { "segs": [], "speed": 1, "final_dur": 54.2 }, "status": "in_review" }'
 ```

@@ -21,4 +21,4 @@ Edits persist in a local PGlite database (`.pglite/`). The published app uses Po
 - An empty Board, ready for the current weekly sprint
 - 31 verified outlier hooks on the Outliers radar
 - A default Week 1 sprint theme and goal on the Strategy tab
-- Two sample Review videos, with the sample files kept out of git
+- Two labeled sample Review videos, with the sample files kept out of git

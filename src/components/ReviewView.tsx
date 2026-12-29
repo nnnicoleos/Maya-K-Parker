@@ -33,22 +33,33 @@ export function ReviewView() {
   const [comment, setComment] = useState("");
   const [selectedSegment, setSelectedSegment] = useState<ReviewSegment | null>(null);
   const [captionDraft, setCaptionDraft] = useState("");
+  const [videoError, setVideoError] = useState("");
   const player = useRef<HTMLVideoElement | null>(null);
+
+  async function readJson<T>(res: Response, fallback: string): Promise<T> {
+    const text = await res.text();
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      throw new Error(fallback);
+    }
+  }
 
   async function loadList() {
     const res = await fetch("/api/review");
     if (!res.ok) throw new Error("Could not load review videos");
-    const json = (await res.json()) as { videos: ReviewVideo[] };
-    setVideos(json.videos);
+    const json = await readJson<{ videos: ReviewVideo[] }>(res, "Could not load review videos");
+    setVideos(json.videos ?? []);
   }
 
   async function loadVideo(id: string, keepSegmentId?: string | null) {
     const res = await fetch(`/api/review/${id}`);
     if (!res.ok) throw new Error("Could not load this video");
-    const json = (await res.json()) as { video: ReviewVideo };
+    const json = await readJson<{ video: ReviewVideo }>(res, "Could not load this video");
     setVideo(json.video);
+    setVideoError("");
     setSelectedId(id);
-    const segments = Object.values(json.video.timeline.tracks).flat();
+    const segments = Object.values(json.video.timeline.tracks ?? {}).flat();
     const kept = keepSegmentId ? segments.find((segment) => segment.id === keepSegmentId) ?? null : null;
     setSelectedSegment(kept);
     if (kept) setCaptionDraft(kept.text || kept.label);
@@ -132,11 +143,15 @@ export function ReviewView() {
           </div>
         </div>
         {error ? <p className="muted">{error}</p> : null}
+        {videos.length === 0 && !error ? <p className="muted">No videos are waiting for review yet.</p> : null}
         {videos.map((item) => (
           <button key={item.id} className="card review-row" onClick={() => loadVideo(item.id).catch((err: unknown) => setError(String(err)))}>
             <div>
               <strong>{item.title}</strong>
-              <p className="muted">{formatTimecode(item.duration)}</p>
+              <p className="muted">
+                {formatTimecode(item.duration)}
+                {item.has_file ? "" : item.video_url.startsWith("/__cursor/assets/") ? " · Sample file" : " · No file yet"}
+              </p>
             </div>
             <span className={`pill ${item.status === "approved" ? "pill-sage" : item.status === "changes_requested" ? "pill-butter" : "pill-lavender"}`}>
               {REVIEW_STATUS_LABELS[item.status]}
@@ -173,7 +188,9 @@ export function ReviewView() {
         controls
         playsInline
         preload="metadata"
+        onError={() => setVideoError("This video could not be played. Ask for the file to be uploaded again.")}
       />
+      {videoError ? <p className="muted">{videoError}</p> : null}
 
       <div className="review-timeline" aria-label="Edit timeline">
         <div className="review-scroll">
@@ -181,7 +198,7 @@ export function ReviewView() {
           <div key={track.key} className="review-track">
             <span>{track.label}</span>
             <div className="review-lane" style={{ width: `${Math.max(640, duration * 28)}px` }}>
-              {video.timeline.tracks[track.key].map((segment) => (
+              {(video.timeline.tracks?.[track.key] ?? []).map((segment) => (
                 <button
                   key={segment.id}
                   className={`review-seg ${selectedSegment?.id === segment.id ? "active" : ""}`}
@@ -232,7 +249,7 @@ export function ReviewView() {
           <p className="muted">
             {formatTimecode(selectedSegment.start)} – {formatTimecode(selectedSegment.end)}
           </p>
-          {selectedSegment.text != null || video.timeline.tracks.captions.some((item) => item.id === selectedSegment.id) ? (
+          {selectedSegment.text != null || (video.timeline.tracks?.captions ?? []).some((item) => item.id === selectedSegment.id) ? (
             <div className="field">
               <label>Caption text</label>
               <textarea value={captionDraft} onChange={(event) => setCaptionDraft(event.target.value)} />

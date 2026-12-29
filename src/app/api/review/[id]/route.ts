@@ -14,9 +14,13 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (denied) return denied;
   const { id } = await context.params;
   if (!validId(id)) return privateJson({ error: "Not found" }, 404);
-  const video = await getReviewVideo(id, true);
-  if (!video) return privateJson({ error: "Not found" }, 404);
-  return privateJson({ video });
+  try {
+    const video = await getReviewVideo(id, true);
+    if (!video) return privateJson({ error: "Not found" }, 404);
+    return privateJson({ video });
+  } catch {
+    return privateJson({ error: "Could not load this video" }, 500);
+  }
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {

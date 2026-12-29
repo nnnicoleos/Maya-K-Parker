@@ -84,16 +84,27 @@ const VIDEO_SELECT = `
 `;
 
 export async function ensureReviewSeeded() {
+  await sql(
+    `update review_videos
+     set title = case id
+       when 'review-week-1-mon-v5' then 'Sample · Week 1 Mon v5'
+       when 'review-week-1-tue-v5' then 'Sample · Week 1 Tue v5'
+       else title
+     end
+     where id in ('review-week-1-mon-v5', 'review-week-1-tue-v5')
+       and title in ('Week 1 Mon v5', 'Week 1 Tue v5')`,
+  );
   const rows = await sql<{ n: string }>("select count(*)::text as n from review_videos");
   if (Number(rows[0]?.n ?? 0) > 0) return;
   const timeline = normalizeTimeline(SAMPLE_PIPELINE_TIMELINE);
   for (const sample of [
-    { id: "review-week-1-mon-v5", title: "Week 1 Mon v5", video_url: "/__cursor/assets/week-1-mon-v5.mp4" },
-    { id: "review-week-1-tue-v5", title: "Week 1 Tue v5", video_url: "/__cursor/assets/week-1-tue-v5.mp4" },
+    { id: "review-week-1-mon-v5", title: "Sample · Week 1 Mon v5", video_url: "/__cursor/assets/week-1-mon-v5.mp4" },
+    { id: "review-week-1-tue-v5", title: "Sample · Week 1 Tue v5", video_url: "/__cursor/assets/week-1-tue-v5.mp4" },
   ]) {
     await sql(
       `insert into review_videos (id, title, status, video_url, duration, timeline)
-       values ($1, $2, 'in_review', $3, $4, $5::jsonb)`,
+       values ($1, $2, 'in_review', $3, $4, $5::jsonb)
+       on conflict (id) do nothing`,
       [sample.id, sample.title, sample.video_url, timeline.duration, JSON.stringify(timeline)],
     );
   }
@@ -242,6 +253,55 @@ export async function getReviewFile(videoId: string): Promise<{ contentType: str
   if (!rows[0]) return null;
   const raw = rows[0].bytes;
   return { contentType: rows[0].content_type, bytes: Buffer.isBuffer(raw) ? raw : Buffer.from(raw) };
+}
+
+export async function startReviewUpload(videoId: string, contentType: string, byteSize: number): Promise<boolean> {
+  const video = await getReviewVideo(videoId);
+  if (!video) return false;
+  if (byteSize <= 0 || byteSize > MAX_FILE_BYTES) throw new Error("Video must be between 1 byte and 80 MB");
+  await sql(
+    `insert into review_uploads (video_id, content_type, byte_size, received, bytes, updated_at)
+     values ($1, $2, $3, 0, ''::bytea, now())
+     on conflict (video_id) do update
+     set content_type = excluded.content_type, byte_size = excluded.byte_size, received = 0, bytes = ''::bytea, updated_at = now()`,
+    [videoId, contentType, byteSize],
+  );
+  return true;
+}
+
+export async function appendReviewUpload(videoId: string, offset: number, chunk: Buffer): Promise<number> {
+  const rows = await sql<{ received: number; byte_size: number }>(
+    "select received, byte_size from review_uploads where video_id = $1",
+    [videoId],
+  );
+  const current = rows[0];
+  if (!current) throw new Error("Upload was not started");
+  if (offset !== Number(current.received)) throw new Error("Chunk offset does not match");
+  if (chunk.byteLength === 0 || chunk.byteLength > 3 * 1024 * 1024) throw new Error("Chunk must be between 1 byte and 3 MB");
+  const next = offset + chunk.byteLength;
+  if (next > Number(current.byte_size)) throw new Error("Chunk is past the declared size");
+  await sql(
+    `update review_uploads
+     set bytes = bytes || $2::bytea, received = $3, updated_at = now()
+     where video_id = $1`,
+    [videoId, chunk, next],
+  );
+  return next;
+}
+
+export async function finishReviewUpload(videoId: string): Promise<boolean> {
+  const rows = await sql<{ content_type: string; byte_size: number; received: number; bytes: Buffer | Uint8Array }>(
+    "select content_type, byte_size, received, bytes from review_uploads where video_id = $1",
+    [videoId],
+  );
+  const current = rows[0];
+  if (!current) throw new Error("Upload was not started");
+  if (Number(current.received) !== Number(current.byte_size)) throw new Error("Upload is incomplete");
+  const raw = current.bytes;
+  const bytes = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
+  const saved = await saveReviewFile(videoId, current.content_type, bytes);
+  await sql("delete from review_uploads where video_id = $1", [videoId]);
+  return saved;
 }
 
 export { MAX_FILE_BYTES };
