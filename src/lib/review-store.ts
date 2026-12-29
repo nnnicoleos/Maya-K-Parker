@@ -10,6 +10,7 @@ import {
   type ReviewTimeline,
   type ReviewVideo,
 } from "./review";
+import { isProductionStage, type ProductionStage } from "./production";
 
 const MAX_VIDEOS = 200;
 const MAX_FILE_BYTES = 80 * 1024 * 1024;
@@ -18,6 +19,8 @@ type VideoRow = {
   id: string;
   title: string;
   status: string;
+  stage: string;
+  status_note: string;
   video_url: string;
   duration: number | string;
   timeline: ReviewTimeline | string;
@@ -46,6 +49,8 @@ function mapVideo(row: VideoRow): ReviewVideo {
     id: row.id,
     title: row.title,
     status: isReviewStatus(row.status) ? row.status : "in_review",
+    stage: isProductionStage(row.stage) ? row.stage : "stitched",
+    status_note: row.status_note || "",
     video_url: row.video_url,
     duration: Number(row.duration) || 0,
     timeline: parseTimeline(row.timeline),
@@ -138,6 +143,8 @@ export async function createReviewVideo(input: {
   video_url?: string;
   timeline: unknown;
   status?: ReviewStatus;
+  stage?: ProductionStage;
+  status_note?: string;
 }): Promise<ReviewVideo> {
   await ensureReviewSeeded();
   const count = await sql<{ n: string }>("select count(*)::text as n from review_videos");
@@ -145,9 +152,18 @@ export async function createReviewVideo(input: {
   const timeline = normalizeTimeline(input.timeline);
   const id = `review-${randomUUID()}`;
   await sql(
-    `insert into review_videos (id, title, status, video_url, duration, timeline)
-     values ($1, $2, $3, $4, $5, $6::jsonb)`,
-    [id, input.title, input.status ?? "in_review", input.video_url ?? "", timeline.duration, JSON.stringify(timeline)],
+    `insert into review_videos (id, title, status, video_url, duration, timeline, stage, status_note)
+     values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8)`,
+    [
+      id,
+      input.title,
+      input.status ?? "in_review",
+      input.video_url ?? "",
+      timeline.duration,
+      JSON.stringify(timeline),
+      input.stage ?? "stitched",
+      input.status_note ?? "",
+    ],
   );
   const video = await getReviewVideo(id, true);
   if (!video) throw new Error("Failed to create review video");
@@ -156,14 +172,22 @@ export async function createReviewVideo(input: {
 
 export async function updateReviewVideo(
   id: string,
-  patch: { title?: string; status?: ReviewStatus; video_url?: string; timeline?: unknown },
+  patch: {
+    title?: string;
+    status?: ReviewStatus;
+    video_url?: string;
+    timeline?: unknown;
+    stage?: ProductionStage;
+    status_note?: string;
+  },
 ): Promise<ReviewVideo | null> {
   const current = await getReviewVideo(id);
   if (!current) return null;
   const timeline = patch.timeline === undefined ? current.timeline : normalizeTimeline(patch.timeline);
   await sql(
     `update review_videos
-     set title = $2, status = $3, video_url = $4, duration = $5, timeline = $6::jsonb, updated_at = now()
+     set title = $2, status = $3, video_url = $4, duration = $5, timeline = $6::jsonb,
+         stage = $7, status_note = $8, updated_at = now()
      where id = $1`,
     [
       id,
@@ -172,6 +196,8 @@ export async function updateReviewVideo(
       patch.video_url ?? current.video_url,
       timeline.duration,
       JSON.stringify(timeline),
+      patch.stage ?? current.stage,
+      patch.status_note ?? current.status_note,
     ],
   );
   return getReviewVideo(id, true);

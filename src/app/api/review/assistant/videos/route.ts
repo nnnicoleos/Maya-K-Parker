@@ -1,5 +1,6 @@
 import { privateJson, requireAssistant } from "@/lib/auth";
 import { createReviewVideo, listReviewVideos } from "@/lib/review-store";
+import { isProductionStage } from "@/lib/production";
 import { clip, safeHttpUrl } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
   if (!body) return privateJson({ error: "Invalid JSON" }, 400);
   const title = clip(body.title, 200).trim();
   if (!title) return privateJson({ error: "Title is required" }, 400);
+  if ("stage" in body && !isProductionStage(body.stage)) return privateJson({ error: "Invalid stage" }, 400);
   const rawUrl = typeof body.video_url === "string" ? body.video_url.trim() : "";
   const videoUrl = rawUrl.startsWith("/") ? rawUrl.slice(0, 500) : safeHttpUrl(rawUrl);
   try {
@@ -29,6 +31,8 @@ export async function POST(request: Request) {
       title,
       video_url: videoUrl,
       timeline: body.timeline ?? body,
+      stage: isProductionStage(body.stage) ? body.stage : undefined,
+      status_note: "status_note" in body ? clip(body.status_note, 160) : undefined,
     });
     return privateJson({ video }, 201);
   } catch (error) {

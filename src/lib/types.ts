@@ -44,6 +44,8 @@ export type Post = {
   id: string;
   title: string;
   stage: Stage;
+  production_stage: import("./production").ProductionStage;
+  status_note: string;
   summary: string;
   target_date: string | null;
   format_summary: string;

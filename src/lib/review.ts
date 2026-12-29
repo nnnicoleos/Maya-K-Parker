@@ -53,6 +53,8 @@ export type ReviewVideo = {
   id: string;
   title: string;
   status: ReviewStatus;
+  stage: import("./production").ProductionStage;
+  status_note: string;
   video_url: string;
   duration: number;
   timeline: ReviewTimeline;

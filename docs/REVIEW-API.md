@@ -130,6 +130,8 @@ curl -sS "$APP_URL/api/review/assistant/videos/$VIDEO_ID" \
 The video object includes:
 
 - `status`: `in_review`, `changes_requested`, or `approved`
+- `stage`: `script`, `creative_plan`, `stills`, `clips`, `stitched`, `ready_to_post`, or `posted`
+- `status_note`: one short line, such as `Animating clips 5-13`
 - `comments`: `{ id, at_seconds, segment_id, body, resolved }`
 - `edits`: `{ id, segment_id, kind, payload }`
 
@@ -145,6 +147,29 @@ List every review row:
 curl -sS "$APP_URL/api/review/assistant/videos" \
   -H "x-cursor-app-token: $CURSOR_API_KEY"
 ```
+
+## Set the production stage
+
+The same video update accepts `stage` and `status_note`. Earlier stages show as done. The current stage stays highlighted, and the note sits under the stage bar.
+
+```bash
+curl -sS -X PATCH "$APP_URL/api/review/assistant/videos/$VIDEO_ID" \
+  -H "x-cursor-app-token: $CURSOR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "stage": "clips", "status_note": "Animating clips 5-13" }'
+```
+
+Stage values, in order:
+
+- `script`
+- `creative_plan`
+- `stills`
+- `clips`
+- `stitched`
+- `ready_to_post`
+- `posted`
+
+A new review video starts at `stitched` unless the create request sets `stage`.
 
 ## Replace a timeline after a re-render
 
@@ -163,7 +188,7 @@ These are for the Review tab. They require the signed-in viewer.
 
 - `GET /api/review`
 - `GET /api/review/:id`
-- `PATCH /api/review/:id` with `{ "status": "approved" }`
+- `PATCH /api/review/:id` with `{ "status": "approved" }`, `{ "stage": "clips" }`, or `{ "status_note": "Animating clips 5-13" }`
 - `POST /api/review/:id/comments` with `{ "body", "at_seconds", "segment_id" }`
 - `PATCH /api/review/comments/:id` with `{ "resolved": true }`
 - `POST /api/review/:id/edits` with `{ "kind", "segment_id", "payload" }`

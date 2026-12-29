@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { StageBar } from "@/components/StageBar";
+import {
+  PRODUCTION_STAGES,
+  PRODUCTION_STAGE_SHORT,
+  type ProductionStage,
+} from "@/lib/production";
 import {
   REVIEW_STATUS_LABELS,
   formatTimecode,
@@ -34,6 +40,8 @@ export function ReviewView() {
   const [selectedSegment, setSelectedSegment] = useState<ReviewSegment | null>(null);
   const [captionDraft, setCaptionDraft] = useState("");
   const [videoError, setVideoError] = useState("");
+  const [stageFilter, setStageFilter] = useState<ProductionStage | "all">("all");
+  const [noteDraft, setNoteDraft] = useState("");
   const player = useRef<HTMLVideoElement | null>(null);
 
   async function readJson<T>(res: Response, fallback: string): Promise<T> {
@@ -57,6 +65,7 @@ export function ReviewView() {
     if (!res.ok) throw new Error("Could not load this video");
     const json = await readJson<{ video: ReviewVideo }>(res, "Could not load this video");
     setVideo(json.video);
+    setNoteDraft(json.video.status_note);
     setVideoError("");
     setSelectedId(id);
     const segments = Object.values(json.video.timeline.tracks ?? {}).flat();
@@ -132,6 +141,21 @@ export function ReviewView() {
   }
 
   const markers = useMemo(() => comments.filter((item) => !item.resolved), [comments]);
+  const visibleVideos = useMemo(
+    () => (stageFilter === "all" ? videos : videos.filter((item) => item.stage === stageFilter)),
+    [videos, stageFilter],
+  );
+
+  async function saveProduction(id: string, patch: { stage?: ProductionStage; status_note?: string }) {
+    const res = await fetch(`/api/review/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    if (!res.ok) throw new Error("Could not update stage");
+    if (selectedId === id) await loadVideo(id, selectedSegment?.id);
+    await loadList();
+  }
 
   if (!selectedId || !video) {
     return (
@@ -143,20 +167,42 @@ export function ReviewView() {
           </div>
         </div>
         {error ? <p className="muted">{error}</p> : null}
-        {videos.length === 0 && !error ? <p className="muted">No videos are waiting for review yet.</p> : null}
-        {videos.map((item) => (
-          <button key={item.id} className="card review-row" onClick={() => loadVideo(item.id).catch((err: unknown) => setError(String(err)))}>
-            <div>
-              <strong>{item.title}</strong>
-              <p className="muted">
-                {formatTimecode(item.duration)}
-                {item.has_file ? "" : item.video_url.startsWith("/__cursor/assets/") ? " · Sample file" : " · No file yet"}
-              </p>
-            </div>
-            <span className={`pill ${item.status === "approved" ? "pill-sage" : item.status === "changes_requested" ? "pill-butter" : "pill-lavender"}`}>
-              {REVIEW_STATUS_LABELS[item.status]}
-            </span>
+        <div className="filters">
+          <button className={`filter-pill ${stageFilter === "all" ? "active" : ""}`} onClick={() => setStageFilter("all")}>
+            All ({videos.length})
           </button>
+          {PRODUCTION_STAGES.map((stage) => (
+            <button
+              key={stage}
+              className={`filter-pill ${stageFilter === stage ? "active" : ""}`}
+              onClick={() => setStageFilter(stage)}
+            >
+              {PRODUCTION_STAGE_SHORT[stage]} ({videos.filter((item) => item.stage === stage).length})
+            </button>
+          ))}
+        </div>
+        {videos.length === 0 && !error ? <p className="muted">No videos are waiting for review yet.</p> : null}
+        {videos.length > 0 && visibleVideos.length === 0 ? <p className="muted">No videos in this stage.</p> : null}
+        {visibleVideos.map((item) => (
+          <article key={item.id} className="card">
+            <StageBar
+              stage={item.stage}
+              note={item.status_note}
+              onChange={(stage) => saveProduction(item.id, { stage }).catch((err: unknown) => setError(String(err)))}
+            />
+            <button className="card-tap review-row" onClick={() => loadVideo(item.id).catch((err: unknown) => setError(String(err)))}>
+              <div>
+                <strong>{item.title}</strong>
+                <p className="muted">
+                  {formatTimecode(item.duration)}
+                  {item.has_file ? "" : item.video_url.startsWith("/__cursor/assets/") ? " · Sample file" : " · No file yet"}
+                </p>
+              </div>
+              <span className={`pill ${item.status === "approved" ? "pill-sage" : item.status === "changes_requested" ? "pill-butter" : "pill-lavender"}`}>
+                {REVIEW_STATUS_LABELS[item.status]}
+              </span>
+            </button>
+          </article>
         ))}
       </>
     );
@@ -180,6 +226,30 @@ export function ReviewView() {
           {video.status === "approved" ? "Approved" : "Approve"}
         </button>
       </div>
+
+      <StageBar
+        stage={video.stage}
+        note={video.status_note}
+        onChange={(stage) => saveProduction(video.id, { stage }).catch((err: unknown) => setError(String(err)))}
+      />
+      <form
+        className="stage-note-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          saveProduction(video.id, { status_note: noteDraft }).catch((err: unknown) => setError(String(err)));
+        }}
+      >
+        <input
+          aria-label="Status note"
+          value={noteDraft}
+          maxLength={160}
+          placeholder="Animating clips 5-13"
+          onChange={(event) => setNoteDraft(event.target.value)}
+        />
+        <button className="ghost-btn" type="submit">
+          Save note
+        </button>
+      </form>
 
       <video
         ref={player}

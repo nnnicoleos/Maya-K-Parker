@@ -315,7 +315,71 @@ a {
   justify-content: space-between;
   gap: 12px;
   text-align: left;
-  margin-bottom: 10px;
+}
+
+.stage-tracker {
+  margin: 0 0 10px;
+}
+
+.stage-bar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.stage-step {
+  width: 100%;
+  min-height: 28px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 6px 2px;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.stage-step.done {
+  background: var(--sage);
+  color: var(--sage-ink);
+  border-color: transparent;
+}
+
+.stage-step.current {
+  background: var(--butter);
+  color: var(--butter-ink);
+  border-color: transparent;
+}
+
+.stage-note {
+  margin: 6px 2px 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stage-note-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin: -4px 0 12px;
+}
+
+.stage-note-form input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 16px;
+  padding: 10px 12px;
+  color: var(--ink);
 }
 
 .review-player {

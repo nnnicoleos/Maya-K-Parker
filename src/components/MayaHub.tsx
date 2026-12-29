@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DashboardView } from "@/components/DashboardView";
 import { ReviewView } from "@/components/ReviewView";
+import { StageBar } from "@/components/StageBar";
 import { outlierScore, type Milestone, type PlatformStat, type VideoLog } from "@/lib/dashboard";
 import { formatViews, isSafeOpenUrl } from "@/lib/format";
 import { OCCUPATION_STATS, OCCUPATIONS, SPRINT_BANK, STRATEGY_DAYS } from "@/lib/strategy";
@@ -17,6 +18,11 @@ import {
   type TrialHook,
   type TrialStatus,
 } from "@/lib/types";
+import {
+  PRODUCTION_STAGES,
+  PRODUCTION_STAGE_SHORT,
+  type ProductionStage,
+} from "@/lib/production";
 
 type Tab = "dashboard" | "board" | "strategy" | "hooks" | "review" | "trials";
 type HookSort = "outlier" | "views" | "newest";
@@ -39,6 +45,7 @@ export function MayaHub() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [stageFilter, setStageFilter] = useState<Stage | "all">("all");
+  const [productionFilter, setProductionFilter] = useState<ProductionStage | "all">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [toast, setToast] = useState("");
   const [moveFor, setMoveFor] = useState<Post | null>(null);
@@ -99,10 +106,19 @@ export function MayaHub() {
     return next;
   }, [posts]);
 
+  const productionCounts = useMemo(() => {
+    const next = Object.fromEntries(PRODUCTION_STAGES.map((stage) => [stage, 0])) as Record<ProductionStage, number>;
+    for (const post of posts) next[post.production_stage] += 1;
+    return next;
+  }, [posts]);
+
   const visiblePosts = useMemo(() => {
-    if (stageFilter === "all") return posts;
-    return posts.filter((post) => post.stage === stageFilter);
-  }, [posts, stageFilter]);
+    return posts.filter((post) => {
+      if (stageFilter !== "all" && post.stage !== stageFilter) return false;
+      if (productionFilter !== "all" && post.production_stage !== productionFilter) return false;
+      return true;
+    });
+  }, [posts, stageFilter, productionFilter]);
 
   const grouped = useMemo(() => {
     return STAGES.map((stage) => ({
@@ -331,10 +347,18 @@ export function MayaHub() {
               counts={counts}
               stageFilter={stageFilter}
               setStageFilter={setStageFilter}
+              productionFilter={productionFilter}
+              setProductionFilter={setProductionFilter}
+              productionCounts={productionCounts}
               grouped={grouped}
               onOpen={setSelectedId}
               onCopy={copyCaption}
               onMove={setMoveFor}
+              onProductionStage={(post, production_stage) => {
+                void patchPost(post.id, { production_stage }).catch((err: unknown) =>
+                  setError(err instanceof Error ? err.message : "Could not update stage"),
+                );
+              }}
               onNew={() => setShowNewIdea(true)}
               boardEmpty={posts.length === 0}
               dragId={dragId}
@@ -477,10 +501,14 @@ function BoardView({
   counts,
   stageFilter,
   setStageFilter,
+  productionFilter,
+  setProductionFilter,
+  productionCounts,
   grouped,
   onOpen,
   onCopy,
   onMove,
+  onProductionStage,
   onNew,
   boardEmpty,
   dragId,
@@ -490,10 +518,14 @@ function BoardView({
   counts: Record<Stage, number>;
   stageFilter: Stage | "all";
   setStageFilter: (stage: Stage | "all") => void;
+  productionFilter: ProductionStage | "all";
+  setProductionFilter: (stage: ProductionStage | "all") => void;
+  productionCounts: Record<ProductionStage, number>;
   grouped: { stage: Stage; posts: Post[] }[];
   onOpen: (id: string) => void;
   onCopy: (caption: string) => void;
   onMove: (post: Post) => void;
+  onProductionStage: (post: Post, stage: ProductionStage) => void;
   onNew: () => void;
   boardEmpty: boolean;
   dragId: string | null;
@@ -525,6 +557,23 @@ function BoardView({
           </button>
         ))}
       </div>
+      <div className="filters">
+        <button
+          className={`filter-pill ${productionFilter === "all" ? "active" : ""}`}
+          onClick={() => setProductionFilter("all")}
+        >
+          All production ({Object.values(productionCounts).reduce((a, b) => a + b, 0)})
+        </button>
+        {PRODUCTION_STAGES.map((stage) => (
+          <button
+            key={stage}
+            className={`filter-pill ${productionFilter === stage ? "active" : ""}`}
+            onClick={() => setProductionFilter(stage)}
+          >
+            {PRODUCTION_STAGE_SHORT[stage]} ({productionCounts[stage]})
+          </button>
+        ))}
+      </div>
       {grouped.length === 0 && (
         <div className="empty">
           <p>{boardEmpty ? "The Board is clear for this week’s sprint." : "No posts in this stage yet."}</p>
@@ -552,6 +601,11 @@ function BoardView({
               onDragStart={() => setDragId(post.id)}
               onDragEnd={() => setDragId(null)}
             >
+              <StageBar
+                stage={post.production_stage}
+                note={post.status_note}
+                onChange={(production_stage) => onProductionStage(post, production_stage)}
+              />
               <button className="card-tap" onClick={() => onOpen(post.id)}>
                 <div className={`post-card ${post.cover_image ? "" : "no-thumb"}`}>
                   {post.cover_image ? <img className="thumb" src={post.cover_image} alt="" /> : null}
@@ -892,6 +946,8 @@ function PostDetail({
       onSave(post.id, {
         title: next.title,
         stage: next.stage,
+        production_stage: next.production_stage,
+        status_note: next.status_note,
         summary: next.summary,
         target_date: next.target_date,
         format_summary: next.format_summary,
@@ -916,6 +972,11 @@ function PostDetail({
         </button>
         <span className={`stage-pill stage-${draft.stage}`}>{STAGE_LABELS[draft.stage]}</span>
       </div>
+      <StageBar
+        stage={draft.production_stage}
+        note={draft.status_note}
+        onChange={(production_stage) => update("production_stage", production_stage)}
+      />
       <h1 className="detail-title">{draft.title}</h1>
       <p className="saved">{saved ? "Saved automatically" : "Saving…"}</p>
 
@@ -955,6 +1016,15 @@ function PostDetail({
               </option>
             ))}
           </select>
+        </div>
+        <div className="field">
+          <label>Status note</label>
+          <input
+            value={draft.status_note}
+            maxLength={160}
+            placeholder="Animating clips 5-13"
+            onChange={(e) => update("status_note", e.target.value)}
+          />
         </div>
         <div className="field">
           <label>Target date</label>

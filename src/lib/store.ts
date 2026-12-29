@@ -11,6 +11,7 @@ import {
 } from "./dashboard";
 import { SEED_HOOKS } from "./seed-hooks";
 import { DEFAULT_SPRINT, LEGACY_POST_IDS, STRATEGY_DAYS } from "./strategy";
+import { isProductionStage, type ProductionStage } from "./production";
 import type { Hook, Post, Stage, TrialHook, TrialStatus } from "./types";
 
 export type SprintSettings = {
@@ -52,6 +53,8 @@ function iso(value: string | Date): string {
 function mapPost(row: PostRow, trial_hooks: TrialHook[]): Post {
   return {
     ...row,
+    production_stage: isProductionStage(row.production_stage) ? row.production_stage : "script",
+    status_note: row.status_note || "",
     target_date: row.target_date || null,
     created_at: iso(row.created_at),
     updated_at: iso(row.updated_at),
@@ -351,6 +354,8 @@ export async function updatePost(
   patch: Partial<{
     title: string;
     stage: Stage;
+    production_stage: ProductionStage;
+    status_note: string;
     summary: string;
     target_date: string | null;
     format_summary: string;
@@ -371,7 +376,8 @@ export async function updatePost(
     `update posts set
       title = $2, stage = $3, summary = $4, target_date = $5, format_summary = $6,
       cover_image = $7, video_drive_url = $8, cover_drive_url = $9, caption = $10,
-      shorts_title = $11, script_hook = $12, notes = $13, sort_order = $14, updated_at = now()
+      shorts_title = $11, script_hook = $12, notes = $13, sort_order = $14,
+      production_stage = $15, status_note = $16, updated_at = now()
      where id = $1`,
     [
       id,
@@ -388,6 +394,8 @@ export async function updatePost(
       next.script_hook,
       next.notes,
       next.sort_order,
+      next.production_stage,
+      next.status_note,
     ],
   );
   return getPost(id);

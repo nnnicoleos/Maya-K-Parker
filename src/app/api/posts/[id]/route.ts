@@ -10,6 +10,7 @@ import {
   safeCoverPath,
   safeHttpUrl,
 } from "@/lib/validate";
+import { isProductionStage } from "@/lib/production";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,13 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     if (!isStage(body.stage)) return NextResponse.json({ error: "Invalid stage" }, { status: 400 });
     patch.stage = body.stage;
   }
+  if ("production_stage" in body) {
+    if (!isProductionStage(body.production_stage)) {
+      return NextResponse.json({ error: "Invalid production stage" }, { status: 400 });
+    }
+    patch.production_stage = body.production_stage;
+  }
+  if ("status_note" in body) patch.status_note = clip(body.status_note, 160);
   if ("summary" in body) patch.summary = clip(body.summary, MAX.summary);
   if ("target_date" in body) patch.target_date = optionalDate(body.target_date);
   if ("format_summary" in body) patch.format_summary = clip(body.format_summary, MAX.format);
