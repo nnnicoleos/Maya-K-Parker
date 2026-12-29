@@ -2,7 +2,9 @@
 
 **Content strategy playbook:** [docs/CONTENT-STRATEGY.md](docs/CONTENT-STRATEGY.md) — start here if you are editing, scripting, or planning After-Hours AI.
 
-Mobile-first workspace for Maya Parker's short-form pipeline: Dashboard, Board, Strategy, Outliers, and Trials.
+Mobile-first workspace for Maya Parker's short-form pipeline: Dashboard, Board, Strategy, Outliers, Review, and Trials.
+
+**Review API:** [docs/REVIEW-API.md](docs/REVIEW-API.md) — timeline import, video upload, comments, edit requests, and approvals.
 
 ## Local
 
@@ -19,3 +21,4 @@ Edits persist in a local PGlite database (`.pglite/`). The published app uses Po
 - An empty Board, ready for the current weekly sprint
 - 31 verified outlier hooks on the Outliers radar
 - A default Week 1 sprint theme and goal on the Strategy tab
+- Two sample Review videos, with the sample files kept out of git

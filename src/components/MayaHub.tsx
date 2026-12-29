@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DashboardView } from "@/components/DashboardView";
+import { ReviewView } from "@/components/ReviewView";
 import { outlierScore, type Milestone, type PlatformStat, type VideoLog } from "@/lib/dashboard";
 import { formatViews, isSafeOpenUrl } from "@/lib/format";
 import { OCCUPATION_STATS, OCCUPATIONS, SPRINT_BANK, STRATEGY_DAYS } from "@/lib/strategy";
@@ -17,7 +18,7 @@ import {
   type TrialStatus,
 } from "@/lib/types";
 
-type Tab = "dashboard" | "board" | "strategy" | "hooks" | "trials";
+type Tab = "dashboard" | "board" | "strategy" | "hooks" | "review" | "trials";
 type HookSort = "outlier" | "views" | "newest";
 type Sprint = { theme: string; goal: string; updated_at: string };
 
@@ -364,6 +365,7 @@ export function MayaHub() {
               onAdd={() => setShowAddHook(true)}
             />
           )}
+          {tab === "review" && <ReviewView />}
           {tab === "trials" && (
             <TrialReelsView
               posts={posts}
@@ -394,6 +396,10 @@ export function MayaHub() {
         <button className={`nav-pill ${tab === "hooks" && !selected ? "active" : ""}`} onClick={() => { setTab("hooks"); setSelectedId(null); }}>
           <NavIcon name="hooks" />
           Outliers
+        </button>
+        <button className={`nav-pill ${tab === "review" && !selected ? "active" : ""}`} onClick={() => { setTab("review"); setSelectedId(null); }}>
+          <NavIcon name="review" />
+          Review
         </button>
         <button className={`nav-pill ${tab === "trials" && !selected ? "active" : ""}`} onClick={() => { setTab("trials"); setSelectedId(null); }}>
           <NavIcon name="trials" />
@@ -1244,7 +1250,7 @@ function StrategyView({
   );
 }
 
-function NavIcon({ name }: { name: "dashboard" | "board" | "strategy" | "hooks" | "trials" }) {
+function NavIcon({ name }: { name: "dashboard" | "board" | "strategy" | "hooks" | "review" | "trials" }) {
   const common = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8 };
   if (name === "dashboard") {
     return (
@@ -1269,6 +1275,14 @@ function NavIcon({ name }: { name: "dashboard" | "board" | "strategy" | "hooks" 
       <svg {...common} aria-hidden="true">
         <circle cx="12" cy="12" r="8" />
         <path d="M12 8v4l3 2" />
+      </svg>
+    );
+  }
+  if (name === "review") {
+    return (
+      <svg {...common} aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M8 12h8M8 9h5" />
       </svg>
     );
   }

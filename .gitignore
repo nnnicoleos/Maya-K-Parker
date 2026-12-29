@@ -1,6 +1,7 @@
 node_modules
 .next
 .pglite
+public/__cursor/assets
 out
 .env
 .env.*
